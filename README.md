@@ -1,3 +1,4 @@
+
 # Civic Issue — Grievance Management & RBAC Platform
 
 A complete, runnable implementation of the Civic Issue identity, grievance intake, supervisor triage & assignment, field officer resolution confirmation, and supervisor audit/approval platform using **React + Vite**, **Node.js + Express**, and **MySQL 8**.
@@ -9,7 +10,7 @@ This includes end-to-end registration, authentication, role-based dashboards, au
 | Role | Intended access in this module |
 |---|---|
 | `CITIZEN` | Register, sign in, submit complaints (FR-02) and track own grievances |
-| `MUNICIPAL_OFFICER` | Sign in, view department-assigned civic tasks and inspection queue |
+| `MUNICIPAL_OFFICER` | Sign in, monitor complaints across departments, review supervisor workload, and allocate complaints to department supervisors |
 | `FIELD_OFFICER` | Sign in, view field-officer dashboard and aggregate assignment count |
 | `SUPERVISOR` | Sign in, view department-scoped complaints, assess priority formula $B$, and dispatch |
 | `ADMIN` | Sign in, create/configure departments, assign supervisors, initialize base priority, and provision staff |
@@ -106,24 +107,32 @@ For macOS/Linux, use `cp .env.example .env` instead of `copy`.
 
 ## 5. Demo accounts
 
-All seeded accounts use the same initial password:
+The current `backend/scripts/seed.js` provisions the following demo accounts. All seeded accounts use the same initial password:
 
 **`Civic@12345`**
 
 | Role | Email | Name | Department / Assignment |
 |---|---|---|---|
 | Admin | `admin@civicissue.local` | System Administrator | Platform Administrator |
-| Supervisor | `supervisor.north@civicissue.local` | North Zone Supervisor (Roads) | Roads & Infrastructure (Base Priority: 60) |
-| Supervisor | `supervisor.water@civicissue.local` | Water Supply Supervisor | Water Supply (Base Priority: 70) |
-| Supervisor | `supervisor.sanitation@civicissue.local` | Sanitation Supervisor | Sanitation (Base Priority: 55) |
-| Supervisor | `supervisor.lighting@civicissue.local` | Street Lighting Supervisor | Street Lighting (Base Priority: 45) |
-| Supervisor | `supervisor.health@civicissue.local` | Public Health Supervisor | Public Health (Base Priority: 65) |
-| Municipal Officer | `muni.officer@civicissue.local` | Municipal Officer (Civic Works) | Roads & Infrastructure |
-| Field Officer | `officer.hubli@civicissue.local` | Hubballi Field Officer | Field Operations — Hubballi |
-| Field Officer | `officer.dharwad@civicissue.local` | Dharwad Field Officer | Field Operations — Dharwad |
-| Citizen | `citizen1@example.com` | Ananya Patil | Citizen (Vidyanagar, Hubballi) |
-| Citizen | `citizen2@example.com` | Rahul Kulkarni | Citizen (Saptapur, Dharwad) |
-| Citizen | `citizen3@example.com` | Meera Joshi | Citizen (Keshwapur, Hubballi) |
+| Supervisor | `supervisor.north@civicissue.local` | North Zone Supervisor | Roads & Infrastructure |
+| Municipal Officer | `muni.officer@civicissue.local`| Municipal Officer (Civic Works) | Roads & Infrastructure |
+| Field Officer | `officer.hubli@civicissue.local` | Hubballi Field Officer | Roads & Infrastructure |
+| Field Officer | `officer.dharwad@civicissue.local` | Dharwad Field Officer | Water Supply |
+| Citizen | `citizen1@example.com` | Ananya Patil | Vidyanagar, Hubballi |
+| Citizen | `citizen2@example.com` | Rahul Kulkarni | Saptapur, Dharwad |
+| Citizen | `citizen3@example.com` | Meera Joshi | Keshwapur, Hubballi |
+
+The seed script also creates the following departments and their default SLA values:
+
+| Department | Default SLA |
+|---|---:|
+| Roads & Infrastructure | 72 hours |
+| Water Supply | 24 hours |
+| Sanitation | 24 hours |
+| Street Lighting | 48 hours |
+| Public Health | 12 hours |
+
+The seed script links the North Zone Supervisor to Roads & Infrastructure and links the two seeded field officers to Roads & Infrastructure and Water Supply respectively, where those user department assignments are not already set. It does **not** currently seed five separate supervisors or a Municipal Officer account. An administrator can provision staff and configure department supervisors through the Admin dashboard.
 
 **Change demo passwords and remove demo accounts before deployment.** These are local-development credentials only.
 
@@ -133,19 +142,37 @@ All endpoints are prefixed with `/api`.
 
 | Method | Endpoint | Access | Purpose |
 |---|---|---|---|
+| `GET` | `/health` | Public | API/database health check |
 | `POST` | `/auth/register` | Public | Create a citizen account |
 | `POST` | `/auth/login` | Public | Verify credentials and issue JWT cookie |
 | `POST` | `/auth/logout` | Authenticated + CSRF | Clear auth cookies |
 | `GET` | `/auth/me` | Authenticated | Return current user's safe profile |
 | `GET` | `/dashboard` | Authenticated | Role-specific summary and live metrics |
 | `GET` | `/admin/users` | `ADMIN` | Read user directory |
+| `GET` | `/admin/departments` | `ADMIN` | List departments and their supervisor/workload information |
+| `POST` | `/admin/departments` | `ADMIN` + CSRF | Create a department, set SLA/base priority, optionally assign a supervisor |
+| `PATCH` | `/admin/departments/:id` | `ADMIN` + CSRF | Configure a department and its supervisor |
+| `GET` | `/admin/supervisors` | `ADMIN` | List supervisors available for department allocation |
+| `POST` | `/admin/users` | `ADMIN` + CSRF | Provision staff accounts |
 | `GET` | `/rbac/permissions` | Authenticated | Return the role/permission matrix |
-| `POST` | `/complaints` | `CITIZEN` | Submit complaint with auto-triage (FR-02) |
+| `GET` | `/complaints/departments` | Authenticated | List departments available for complaint intake |
+| `POST` | `/complaints` | `CITIZEN` | Submit complaint with department classification/triage |
 | `GET` | `/complaints/my` | `CITIZEN` | Retrieve citizen's submitted complaints |
-| `GET` | `/complaints` | Staff | List/filter complaints with dynamic aging |
-| `PATCH` | `/complaints/:id/priority` | `SUPERVISOR`, `ADMIN` | Assess priority formula B = 20(0.4S+0.3I+0.3U) |
-| `PATCH` | `/complaints/:id/status` | `SUPERVISOR`, `ADMIN` | Update complaint status and routing |
-| `POST` | `/complaints/upload` | Authenticated | Upload photographic evidence (JPG, PNG, PDF <= 5MB) |
+| `GET` | `/complaints` | Supervisor, municipal officer, admin | List/filter complaints within the caller's permitted scope |
+| `GET` | `/complaints/municipal/supervisors` | `MUNICIPAL_OFFICER`, `ADMIN` | List department supervisors for municipal allocation |
+| `POST` | `/complaints/:complaintId/municipal-assign` | `MUNICIPAL_OFFICER`, `ADMIN` | Allocate a complaint to its department supervisor |
+| `GET` | `/complaints/officers/available` | `SUPERVISOR`, `ADMIN` | List eligible field officers and active workloads |
+| `GET` | `/complaints/assigned/my` | `FIELD_OFFICER` | List tasks assigned to the signed-in field officer |
+| `GET` | `/complaints/verifications/pending` | `SUPERVISOR`, `ADMIN` | List resolutions awaiting supervisor verification |
+| `GET` | `/complaints/:id` | Citizen (own complaint), supervisor, admin | Read an authorized complaint and its details |
+| `PATCH` | `/complaints/:id/priority` | `SUPERVISOR`, `ADMIN` | Assess complaint priority |
+| `PATCH` | `/complaints/:id/status` | `SUPERVISOR`, `ADMIN` | Update complaint status where transition rules permit |
+| `POST` | `/complaints/:id/assign` | `SUPERVISOR`, `ADMIN` | Assign/reassign an eligible field officer |
+| `PATCH` | `/complaints/:id/start` | `FIELD_OFFICER` | Start work on an assigned complaint |
+| `POST` | `/complaints/:id/resolve` | `FIELD_OFFICER` | Submit resolution details and evidence |
+| `PATCH` | `/complaints/:id/verify` | `SUPERVISOR`, `ADMIN` | Approve or reject a submitted resolution |
+| `POST` | `/complaints/upload` | Authenticated | Upload evidence (JPG, PNG, WEBP, PDF; maximum 5 MB) |
+| `GET` | `/map` | Authenticated, role-scoped | Return geocoded complaint locations for the dashboard map |
 
 ### Example: registration
 
@@ -200,7 +227,7 @@ The backend is the authority. React route guards and hidden navigation are for u
 | View verification summary | No | No | Yes | Yes |
 | Read user directory | No | No | No | Yes |
 
-The dashboard counts are read-only summaries. They do not implement complaint assignment, status updates, verification, or other complete workflows.
+Dashboard metrics are summaries. The role-specific sections below provide the corresponding operational workflows, including municipal supervisor allocation, supervisor-to-field-officer assignment, field execution, and resolution verification.
 
 ## 8. Database model
 
@@ -213,66 +240,94 @@ The schema retains the six finalized entities shown in the supplied ER diagram:
 5. `assignments`
 6. `resolution_verification`
 
-The `users.role_name` column stores one of `CITIZEN`, `FIELD_OFFICER`, `SUPERVISOR`, or `ADMIN`. Foreign keys and indexes are included. The resolution table uses `verified_by` as a nullable FK because a resolution may not yet have been verified.
+The `users.role_name` column stores one of `CITIZEN`, `FIELD_OFFICER`, `MUNICIPAL_OFFICER`, `SUPERVISOR`, or `ADMIN`. Foreign keys and indexes are included. The resolution table uses `verified_by` as a nullable FK because a resolution may not yet have been verified.
 
 ## 9. Project structure
 
 ```text
-nagrikvoice-auth-rbac/
-├── algorithms/                    # Core algorithms (FR-03 & Priority formulas)
-│   ├── classification.js          # Rule-based complaint-to-department classifier
-│   ├── priority_calculation.js    # Priority formula B = 20(0.4S+0.3I+0.3U) & Aging
-│   ├── priority_queue.js          # Max-heap priority queue for complaint scheduling
-│   ├── test_algorithms.js         # Algorithmic test suite
-│   └── README.md                  # Complexity and mathematical boundary proofs
-├── os/                            # Operating System concept implementations
-│   ├── priority_scheduling_simulation.js # Starvation avoidance with aging simulation
-│   ├── concurrency_mutex.js       # Critical section mutex locking simulation
-│   ├── producer_consumer_queue.js # Citizen-officer bounded buffer intake queue
-│   └── README.md                  # OS concept mappings (Process states, locks, scheduling)
-├── dbms/                          # Database Management System architectural models
-│   ├── schema_ddl.sql             # 3NF/BCNF relational DDL with foreign keys
-│   ├── transactions_acid.sql      # Multi-table ACID transaction intake & locking
-│   ├── indexing_optimization.sql  # Composite B-Tree indexing and query plans
-│   └── README.md                  # ER diagram, normalization, and ACID documentation
+mini-project-main/
+├── algorithms/
+│   ├── classification.js
+│   ├── officer_assignment.js
+│   ├── priority_calculation.js
+│   ├── priority_queue.js
+│   ├── resolution_state_machine.js
+│   ├── test_algorithms.js
+│   └── README.md
+├── os/
+│   ├── concurrency_mutex.js
+│   ├── priority_scheduling_simulation.js
+│   ├── producer_consumer_queue.js
+│   ├── two_phase_commit_simulation.js
+│   ├── worker_thread_dispatch.js
+│   └── README.md
+├── dbms/
+│   ├── schema_ddl.sql
+│   ├── transactions_acid.sql
+│   ├── indexing_optimization.sql
+│   ├── verification_workflow_transactions.sql
+│   └── README.md
 ├── backend/
 │   ├── src/
 │   │   ├── config/db.js
-│   │   ├── middleware/auth.js
-│   │   ├── middleware/csrf.js
-│   │   ├── middleware/validate.js
-│   │   ├── routes/auth.routes.js
-│   │   ├── routes/complaint.routes.js # FR-02 & Supervisor Triage API endpoints
-│   │   ├── routes/dashboard.routes.js
-│   │   ├── routes/admin.routes.js
-│   │   ├── routes/rbac.routes.js
-│   │   ├── utils/algorithms.js
-│   │   ├── utils/tokens.js
+│   │   ├── middleware/
+│   │   │   ├── auth.js
+│   │   │   ├── csrf.js
+│   │   │   └── validate.js
+│   │   ├── routes/
+│   │   │   ├── auth.routes.js
+│   │   │   ├── complaint.routes.js
+│   │   │   ├── dashboard.routes.js
+│   │   │   ├── admin.routes.js
+│   │   │   ├── rbac.routes.js
+│   │   │   └── map.routes.js
+│   │   ├── utils/
+│   │   │   ├── algorithms.js
+│   │   │   └── tokens.js
 │   │   └── server.js
-│   ├── scripts/seed.js
-│   ├── scripts/migrate_complaints.js
-│   ├── scripts/test_workflow.js   # End-to-end integration test runner
-│   ├── uploads/                   # Stored evidence files
+│   ├── scripts/
+│   │   ├── seed.js
+│   │   ├── migrate_complaints.js
+│   │   ├── migrate_departments_supervisors.js
+│   │   ├── migrate_municipal_supervisor_allocation.js
+│   │   ├── migrate_resolution_remarks.js
+│   │   ├── migrate_workflow_constraints.js
+│   │   ├── test_workflow.js
+│   │   ├── test_citizen_supervisor_e2e.js
+│   │   ├── test_end_to_end_officer_workflow.js
+│   │   └── update_branding_data.js
+│   ├── uploads/
 │   ├── .env.example
 │   └── package.json
 ├── database/schema.sql
 ├── docs/IMPLEMENTATION.md
-└── frontend/
-    ├── src/
-    │   ├── components/
-    │   │   ├── CitizenComplaintSection.jsx # FR-02 submission modal & complaint cards
-    │   │   ├── SupervisorTriageSection.jsx # Live formula calculation & priority review
-    │   │   └── ProtectedRoute.jsx
-    │   ├── context/AuthContext.jsx
-    │   ├── lib/api.js
-    │   ├── pages/
-    │   ├── App.jsx
-    │   └── main.jsx
-    ├── .env.example
-    └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── AdminDepartmentManager.jsx
+│   │   │   ├── CitizenComplaintSection.jsx
+│   │   │   ├── FieldOfficerTaskSection.jsx
+│   │   │   ├── GeographicComplaintMap.jsx
+│   │   │   ├── GeographicComplaintMap.css
+│   │   │   ├── MunicipalOfficerSection.jsx
+│   │   │   ├── MunicipalOfficerSection.css
+│   │   │   ├── SupervisorTriageSection.jsx
+│   │   │   └── ProtectedRoute.jsx
+│   │   ├── context/AuthContext.jsx
+│   │   ├── lib/api.js
+│   │   ├── pages/
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Login.jsx
+│   │   │   └── Register.jsx
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── .env.example
+│   └── package.json
+└── README.md
 ```
 
-## 9. Core Modules: DSA, OS, and DBMS Separation
+## 10. Core Modules: DSA, OS, and DBMS Separation
 
 The system maintains dedicated directories cleanly separating algorithmic theory, operating systems primitives, and database management transaction logic:
 
@@ -292,7 +347,7 @@ The system maintains dedicated directories cleanly separating algorithmic theory
 
 ---
 
-## 10. Field Officer Assignment & Resolution Workflow
+## 11. Field Officer Assignment & Resolution Workflow
 
 ### 1. Supervisor Assignment
 - The supervisor opens the **Supervisor Control Station**, views unassigned complaints scoped to their department, and clicks **Assign**.
@@ -318,7 +373,109 @@ The system maintains dedicated directories cleanly separating algorithmic theory
 
 ---
 
-## 11. Production hardening checklist
+## 12. Municipal Officer Workflow
+
+The Municipal Officer dashboard provides municipality-wide monitoring and complaint allocation to department supervisors.
+
+- View complaints across departments, including complaints that have not yet been allocated to a supervisor.
+- Filter the complaint list by status and department, and search complaint information.
+- Review summary indicators such as total complaints, pending allocation, active complaints, resolutions awaiting verification, closed complaints, unallocated complaints, and overdue complaints.
+- Review supervisor workload by department.
+- Allocate a complaint to the supervisor configured for that complaint's department, with optional allocation remarks.
+- The backend checks the department/supervisor relationship and performs the allocation through a protected endpoint. A complaint cannot be allocated to a supervisor who is not configured for its department.
+
+The Municipal Officer is a separate role from the Field Officer and Supervisor. The role is included in the database enum, dashboard logic, protected UI, and complaint allocation endpoints. A Municipal Officer account is not currently created by the default seed script; it can be provisioned by an administrator.
+
+## 13. Administrator Department & Staff Management
+
+The Admin dashboard includes a department and staff management workspace.
+
+- Create civic departments.
+- Configure each department's base priority and Service Level Agreement (SLA) hours.
+- Assign or change the designated supervisor for a department.
+- View the configured supervisor, base priority, SLA, officer count, and complaint count for each department.
+- Provision staff accounts through the administrative user-creation interface.
+- The backend restricts these management endpoints to `ADMIN` and applies CSRF protection to state-changing operations.
+
+The application expects a supervisor to be configured for a department before the Municipal Officer can allocate complaints from that department to its supervisor.
+
+## 14. Geographic Complaint Heatmap
+
+The dashboard includes a read-only geographic complaint map implemented with React Leaflet and Leaflet Heat.
+
+- The map plots complaints only when valid latitude and longitude values are stored for their linked location.
+- A heat layer visualizes complaint concentration, with intensity influenced by the complaint priority score.
+- Individual complaint markers use priority-based colors and expose complaint information in map popups.
+- A status filter allows the displayed complaints to be narrowed by lifecycle status.
+- A refresh action reloads map data from `GET /api/map`.
+- Map data is role-scoped by the backend: citizens see their own complaints; field officers see complaints assigned to them; supervisors see complaints in their department; Municipal Officers and Admins can view municipality-wide complaint locations.
+- Complaints without stored GPS coordinates are not plotted. The map does not geocode addresses automatically.
+
+## 15. Complaint Lifecycle and Verification Rules
+
+The backend uses a state-transition validator to prevent invalid workflow actions. The main lifecycle is:
+
+```text
+SUBMITTED / UNDER_REVIEW
+        │
+        ▼
+Allocated to department supervisor (Municipal Officer)
+        │
+        ▼
+Assigned to Field Officer (Supervisor)
+        │
+        ▼
+     ASSIGNED
+        │ Field Officer starts work
+        ▼
+   IN_PROGRESS
+        │ Field Officer submits resolution details/evidence
+        ▼
+     RESOLVED
+        │ Supervisor reviews pending verification
+        ├── APPROVE → CLOSED
+        └── REJECT  → IN_PROGRESS (rework required)
+```
+
+- A Field Officer can start or resolve only a complaint assigned to that officer.
+- A supervisor can assign field officers and verify resolutions only within the supervisor's department. Admin has the corresponding administrative access.
+- Resolution submission records the officer's work details and evidence and sets verification to `PENDING`.
+- Approval marks the verification `VERIFIED` and the complaint `CLOSED`.
+- Rejection requires supervisor remarks (at least five characters), marks verification `REJECTED`, and returns the complaint to `IN_PROGRESS` so the Field Officer can perform rework and submit the resolution again.
+- Assignment and verification operations use database transactions and row locks to protect state changes from conflicting concurrent requests.
+
+## 16. Migration and Test Commands
+
+Run backend commands from the `backend` directory.
+
+```bash
+# Apply workflow-related database constraints/updates
+npm run migrate:workflow
+
+# Apply municipal supervisor-allocation migration
+npm run migrate:municipal-allocation
+
+# Run the citizen-to-supervisor end-to-end test
+npm run test:e2e
+
+# Run the complete workflow integration script directly
+node scripts/test_workflow.js
+
+# Run the field-officer resolution workflow integration script
+node scripts/test_end_to_end_officer_workflow.js
+```
+
+The repository also contains additional migration scripts for complaint fields, department/supervisor relationships, resolution remarks, and workflow constraints. Run the relevant migration only when your database is at the corresponding earlier schema version; take a database backup first and inspect the script before applying it.
+
+Build the frontend from the `frontend` directory:
+
+```bash
+npm run build
+```
+
+The frontend build checks that Vite can compile the React application. The backend test scripts may require a running MySQL database and correctly configured `.env` values.
+
+## 17. Production hardening checklist
 
 Before a public deployment:
 
@@ -331,7 +488,7 @@ Before a public deployment:
 - Add automated tests, database backups, migration tooling, and security review.
 - Review data-retention and privacy requirements before storing real citizen information.
 
-## 11. Troubleshooting
+## 18. Troubleshooting
 
 - `ECONNREFUSED` from MySQL: ensure MySQL is running and `.env` host/port are correct.
 - `Unknown database`: run `database/schema.sql`.
@@ -339,26 +496,21 @@ Before a public deployment:
 - CORS/credentials errors: frontend origin must exactly match `CLIENT_ORIGIN`; keep `withCredentials: true`.
 - `CSRF validation failed`: allow the browser to retain the CSRF cookie and send its value in `X-CSRF-Token`.
 
-## 12. Quick Reference: Demo Accounts & Passwords
+## 19. Quick Reference: Demo Accounts & Passwords
 
-The password for **all** dummy/demo accounts is:
+The current seed script creates the demo accounts listed in Section 5. Their common initial password is:
 
 ### 🔑 Common Password: **`Civic@12345`**
-*(Note: `Nagrik@12345` is also supported for backward compatibility)*
 
 | Role | Email | Name | Department / Assignment | Password |
 |---|---|---|---|---|
 | **Admin** | `admin@civicissue.local` | System Administrator | Platform Administrator | `Civic@12345` |
-| **Supervisor** | `supervisor.north@civicissue.local` | North Zone Supervisor (Roads) | Roads & Infrastructure | `Civic@12345` |
-| **Supervisor** | `supervisor.water@civicissue.local` | Water Supply Supervisor | Water Supply | `Civic@12345` |
-| **Supervisor** | `supervisor.sanitation@civicissue.local` | Sanitation Supervisor | Sanitation | `Civic@12345` |
-| **Supervisor** | `supervisor.lighting@civicissue.local` | Street Lighting Supervisor | Street Lighting | `Civic@12345` |
-| **Supervisor** | `supervisor.health@civicissue.local` | Public Health Supervisor | Public Health | `Civic@12345` |
+| **Supervisor** | `supervisor.north@civicissue.local` | North Zone Supervisor | Roads & Infrastructure | `Civic@12345` |
 | **Municipal Officer** | `muni.officer@civicissue.local` | Municipal Officer (Civic Works) | Roads & Infrastructure | `Civic@12345` |
-| **Field Officer** | `officer.hubli@civicissue.local` | Hubballi Field Officer | Field Operations — Hubballi | `Civic@12345` |
-| **Field Officer** | `officer.dharwad@civicissue.local` | Dharwad Field Officer | Field Operations — Dharwad | `Civic@12345` |
-| **Citizen** | `citizen1@example.com` | Ananya Patil | Citizen (Vidyanagar, Hubballi) | `Civic@12345` |
-| **Citizen** | `citizen2@example.com` | Rahul Kulkarni | Citizen (Saptapur, Dharwad) | `Civic@12345` |
-| **Citizen** | `citizen3@example.com` | Meera Joshi | Citizen (Keshwapur, Hubballi) | `Civic@12345` |
+| **Field Officer** | `officer.hubli@civicissue.local` | Hubballi Field Officer | Roads & Infrastructure | `Civic@12345` |
+| **Field Officer** | `officer.dharwad@civicissue.local` | Dharwad Field Officer | Water Supply | `Civic@12345` |
+| **Citizen** | `citizen1@example.com` | Ananya Patil | Vidyanagar, Hubballi | `Civic@12345` |
+| **Citizen** | `citizen2@example.com` | Rahul Kulkarni | Saptapur, Dharwad | `Civic@12345` |
+| **Citizen** | `citizen3@example.com` | Meera Joshi | Keshwapur, Hubballi | `Civic@12345` |
 
-
+`MUNICIPAL_OFFICER` accounts and additional supervisor accounts must be provisioned/configured through the Admin workflow or another controlled administrative process. The seed script does not currently create them.
