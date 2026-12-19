@@ -7,6 +7,7 @@ import CitizenComplaintSection from "../components/CitizenComplaintSection";
 import SupervisorTriageSection from "../components/SupervisorTriageSection";
 import AdminDepartmentManager from "../components/AdminDepartmentManager";
 import FieldOfficerTaskSection from "../components/FieldOfficerTaskSection";
+import GeographicComplaintMap from "../components/GeographicComplaintMap";
 
 const roleLabel = {
   CITIZEN: "Citizen",
@@ -91,6 +92,9 @@ export default function Dashboard() {
             <p>Account role</p><strong className="role-value">{roleLabel[user.role_name]}</strong>
           </article>
         </section>
+
+        {/* FEATURE 1: Geographic Complaint Heatmap (read-only; role-scoped by backend) */}
+        <GeographicComplaintMap />
 
         {/* ADMIN WORKFLOW: Department & Staff Management */}
         {user.role_name === "ADMIN" && (
