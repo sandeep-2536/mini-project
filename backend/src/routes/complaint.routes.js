@@ -446,6 +446,7 @@ router.get(
           c.supervisor_notes,
           c.supervisor_assessed_at,
           c.assessed_by,
+          c.assigned_supervisor_id,
           c.status,
           c.created_at,
           c.updated_at,
@@ -469,6 +470,8 @@ router.get(
           off.name AS assigned_officer_name,
           off.email AS assigned_officer_email,
           assessor.name AS assessed_by_name,
+          assigned_sup.name AS assigned_supervisor_name,
+          assigned_sup.email AS assigned_supervisor_email,
           rv.resolution_id,
           rv.resolution_details,
           rv.evidence AS resolution_evidence,
@@ -483,6 +486,7 @@ router.get(
         LEFT JOIN assignments a ON a.complaint_id = c.complaint_id
         LEFT JOIN users off ON a.user_id = off.user_id
         LEFT JOIN users assessor ON c.assessed_by = assessor.user_id
+        LEFT JOIN users assigned_sup ON c.assigned_supervisor_id = assigned_sup.user_id
         LEFT JOIN resolution_verification rv ON rv.complaint_id = c.complaint_id
         WHERE 1=1
       `;
@@ -491,9 +495,6 @@ router.get(
       if (req.user.role_name === "SUPERVISOR") {
         queryStr += " AND c.department_id = ?";
         params.push(supDeptId);
-      } else if (req.user.role_name === "MUNICIPAL_OFFICER" && req.user.active_department_id) {
-        queryStr += " AND c.department_id = ?";
-        params.push(req.user.active_department_id);
       } else if (department_id) {
         queryStr += " AND c.department_id = ?";
         params.push(department_id);
@@ -562,6 +563,110 @@ router.get(
 );
 
 /**
+ * GET /api/complaints/municipal/supervisors
+ * Municipal Officer: list department supervisors with current active workload.
+ */
+router.get(
+  "/municipal/supervisors",
+  authenticate,
+  requireRole("MUNICIPAL_OFFICER", "ADMIN"),
+  async (req, res, next) => {
+    try {
+      const [supervisors] = await pool.query(
+        `SELECT d.department_id, d.department_name, d.supervisor_id AS user_id,
+                u.name, u.email, u.phone,
+                (SELECT COUNT(*) FROM complaints c
+                 WHERE c.assigned_supervisor_id = u.user_id
+                   AND c.status NOT IN ('CLOSED', 'REJECTED')) AS active_workload
+         FROM departments d
+         JOIN users u ON u.user_id = d.supervisor_id AND u.role_name = 'SUPERVISOR'
+         ORDER BY d.department_name ASC`
+      );
+      res.json({ supervisors });
+    } catch (err) { next(err); }
+  }
+);
+
+/**
+ * POST /api/complaints/:complaintId/municipal-assign
+ * Municipal Officer allocates a complaint to its department's configured supervisor.
+ */
+router.post(
+  "/:complaintId/municipal-assign",
+  authenticate,
+  requireRole("MUNICIPAL_OFFICER", "ADMIN"),
+  [
+    param("complaintId").isInt({ min: 1 }),
+    body("supervisor_id").isInt({ min: 1 }).withMessage("A valid supervisor is required."),
+    body("remarks").optional({ values: "falsy" }).trim().isLength({ max: 1000 })
+  ],
+  handleValidation,
+  async (req, res, next) => {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const complaintId = Number(req.params.complaintId);
+      const supervisorId = Number(req.body.supervisor_id);
+      const remarks = req.body.remarks?.trim() || null;
+
+      const [[complaint]] = await connection.query(
+        `SELECT c.complaint_id, c.department_id, c.status, c.assigned_supervisor_id,
+                d.supervisor_id AS department_supervisor_id
+         FROM complaints c
+         LEFT JOIN departments d ON d.department_id = c.department_id
+         WHERE c.complaint_id = ? FOR UPDATE`,
+        [complaintId]
+      );
+      if (!complaint) {
+        await connection.rollback();
+        return res.status(404).json({ message: "Complaint not found." });
+      }
+      if (!complaint.department_id) {
+        await connection.rollback();
+        return res.status(409).json({ message: "This complaint has no mapped department and requires administrative review." });
+      }
+      if (["CLOSED", "REJECTED"].includes(complaint.status)) {
+        await connection.rollback();
+        return res.status(409).json({ message: "Closed or rejected complaints cannot be allocated." });
+      }
+      if (Number(complaint.department_supervisor_id) !== supervisorId) {
+        await connection.rollback();
+        return res.status(400).json({ message: "The selected supervisor is not assigned to this complaint's department." });
+      }
+
+      const [[supervisor]] = await connection.query(
+        "SELECT user_id FROM users WHERE user_id = ? AND role_name = 'SUPERVISOR' LIMIT 1",
+        [supervisorId]
+      );
+      if (!supervisor) {
+        await connection.rollback();
+        return res.status(400).json({ message: "Selected account is not an active supervisor." });
+      }
+
+      await connection.query(
+        "UPDATE complaints SET assigned_supervisor_id = ? WHERE complaint_id = ?",
+        [supervisorId, complaintId]
+      );
+      await connection.query(
+        `INSERT INTO complaint_supervisor_assignments
+          (complaint_id, supervisor_id, assigned_by, remarks) VALUES (?, ?, ?, ?)`,
+        [complaintId, supervisorId, req.user.user_id, remarks]
+      );
+      await connection.commit();
+      return res.json({
+        success: true,
+        message: "Complaint allocated to the department supervisor.",
+        complaint_id: complaintId,
+        supervisor_id: supervisorId
+      });
+    } catch (err) {
+      await connection.rollback();
+      next(err);
+    } finally { connection.release(); }
+  }
+);
+
+/**
  * GET /api/complaints/officers/available
  * Returns eligible Field Officers in the Supervisor's department (or requested dept for Admin) with active workload.
  */
@@ -623,12 +728,12 @@ router.get(
 
 /**
  * GET /api/complaints/assigned/my
- * Field Officer / Municipal Officer views tasks assigned to them.
+ * Field Officer views tasks assigned to them.
  */
 router.get(
   "/assigned/my",
   authenticate,
-  requireRole("FIELD_OFFICER", "MUNICIPAL_OFFICER"),
+  requireRole("FIELD_OFFICER"),
   async (req, res, next) => {
     try {
       const [rows] = await pool.query(
@@ -1204,12 +1309,12 @@ router.post(
 
 /**
  * PATCH /api/complaints/:id/start
- * Field Officer / Municipal Officer starts work on an assigned complaint (ASSIGNED -> IN_PROGRESS).
+ * Field Officer starts work on an assigned complaint (ASSIGNED -> IN_PROGRESS).
  */
 router.patch(
   "/:id/start",
   authenticate,
-  requireRole("FIELD_OFFICER", "MUNICIPAL_OFFICER"),
+  requireRole("FIELD_OFFICER"),
   param("id").isInt().toInt(),
   handleValidation,
   async (req, res, next) => {
@@ -1265,12 +1370,12 @@ router.patch(
 
 /**
  * POST /api/complaints/:id/resolve
- * Field Officer / Municipal Officer submits resolution details and proof evidence (IN_PROGRESS -> RESOLVED).
+ * Field Officer submits resolution details and proof evidence (IN_PROGRESS -> RESOLVED).
  */
 router.post(
   "/:id/resolve",
   authenticate,
-  requireRole("FIELD_OFFICER", "MUNICIPAL_OFFICER"),
+  requireRole("FIELD_OFFICER"),
   [
     param("id").isInt().toInt(),
     body("resolution_details").trim().isLength({ min: 10 }).withMessage("Resolution details must be at least 10 characters describing the work completed."),

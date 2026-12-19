@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "seed": "node scripts/seed.js",
     "migrate:workflow": "node scripts/migrate_workflow_constraints.js",
-    "test:e2e": "node scripts/test_citizen_supervisor_e2e.js"
+    "test:e2e": "node scripts/test_citizen_supervisor_e2e.js",
+    "migrate:municipal-allocation": "node scripts/migrate_municipal_supervisor_allocation.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

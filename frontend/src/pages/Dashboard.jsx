@@ -7,6 +7,7 @@ import CitizenComplaintSection from "../components/CitizenComplaintSection";
 import SupervisorTriageSection from "../components/SupervisorTriageSection";
 import AdminDepartmentManager from "../components/AdminDepartmentManager";
 import FieldOfficerTaskSection from "../components/FieldOfficerTaskSection";
+import MunicipalOfficerSection from "../components/MunicipalOfficerSection";
 import GeographicComplaintMap from "../components/GeographicComplaintMap";
 
 const roleLabel = {
@@ -106,9 +107,14 @@ export default function Dashboard() {
           <CitizenComplaintSection onComplaintSubmitted={reloadSummary} />
         )}
 
-        {/* FIELD / MUNICIPAL OFFICER WORKFLOW: Task execution & resolution */}
-        {(user.role_name === "FIELD_OFFICER" || user.role_name === "MUNICIPAL_OFFICER") && (
+        {/* FIELD OFFICER WORKFLOW: Task execution & resolution */}
+        {user.role_name === "FIELD_OFFICER" && (
           <FieldOfficerTaskSection user={user} onUpdateSummary={reloadSummary} />
+        )}
+
+        {/* MUNICIPAL OFFICER WORKFLOW: Municipality-wide monitoring & supervisor allocation */}
+        {user.role_name === "MUNICIPAL_OFFICER" && (
+          <MunicipalOfficerSection onUpdateSummary={reloadSummary} />
         )}
 
         {/* SUPERVISOR & ADMIN WORKFLOW: Priority Assessment, Assignment & Triage */}

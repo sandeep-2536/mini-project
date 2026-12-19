@@ -19,13 +19,18 @@ router.get("/", authenticate, async (req, res, next) => {
       if (!departmentId) return res.json({ complaints: [] });
       scopeSql = "AND c.department_id = ?";
       params.push(departmentId);
-    } else if (role === "FIELD_OFFICER" || role === "MUNICIPAL_OFFICER") {
+    } else if (role === "FIELD_OFFICER") {
+      // Field officers can see only complaints assigned to them.
       scopeSql = `AND EXISTS (
         SELECT 1 FROM assignments a
         WHERE a.complaint_id = c.complaint_id AND a.user_id = ?
       )`;
       params.push(userId);
-    } else if (role !== "ADMIN") {
+    } else if (role === "MUNICIPAL_OFFICER" || role === "ADMIN") {
+      // Municipal Officers monitor complaints across all departments,
+      // including complaints not yet assigned to a field officer.
+      scopeSql = "";
+    } else {
       return res.status(403).json({ message: "You do not have permission to view complaint locations." });
     }
 
