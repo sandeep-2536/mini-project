@@ -3,12 +3,13 @@ import bcrypt from "bcryptjs";
 import { body, param } from "express-validator";
 import pool from "../config/db.js";
 import { authenticate, requireRole } from "../middleware/auth.js";
+import { requireCsrf } from "../middleware/csrf.js";
 import { handleValidation } from "../middleware/validate.js";
 
 const router = Router();
 
-// Restrict all routes in this file to ADMIN
-router.use(authenticate, requireRole("ADMIN"));
+// Restrict all routes in this file to ADMIN and enforce CSRF on mutations
+router.use(authenticate, requireRole("ADMIN"), requireCsrf);
 
 /**
  * GET /api/admin/departments

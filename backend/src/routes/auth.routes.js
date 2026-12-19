@@ -65,12 +65,23 @@ router.post("/login", authLimiter, [
   try {
     const { email, password } = req.body;
     const [rows] = await pool.execute(
-      `SELECT user_id, role_name, name, email, phone, address, password_hash
-       FROM users WHERE email = ? LIMIT 1`, [email]
+      `SELECT 
+        u.user_id, u.role_name, u.name, u.email, u.phone, u.address, u.password_hash, u.department_id,
+        d.department_name,
+        dept_managed.department_id AS supervised_dept_id,
+        dept_managed.department_name AS supervised_dept_name,
+        dept_managed.base_priority AS supervised_dept_base_priority
+       FROM users u
+       LEFT JOIN departments d ON u.department_id = d.department_id
+       LEFT JOIN departments dept_managed ON dept_managed.supervisor_id = u.user_id
+       WHERE u.email = ? LIMIT 1`, [email]
     );
     const user = rows[0];
     const valid = user ? await bcrypt.compare(password, user.password_hash) : false;
     if (!valid) return res.status(401).json({ message: "Invalid email or password." });
+    user.active_department_id = user.supervised_dept_id || user.department_id || null;
+    user.active_department_name = user.supervised_dept_name || user.department_name || null;
+    user.active_department_base_priority = user.supervised_dept_base_priority || null;
     issueCookies(res, user);
     return res.json({ message: "Login successful.", user: safeUser(user) });
   } catch (error) { next(error); }

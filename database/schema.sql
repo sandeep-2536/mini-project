@@ -65,29 +65,38 @@ CREATE TABLE complaints (
   urgency TINYINT UNSIGNED NULL DEFAULT 3,
   supervisor_notes TEXT NULL,
   supervisor_assessed_at DATETIME NULL,
+  assessed_by BIGINT UNSIGNED NULL,
   status ENUM('SUBMITTED','UNDER_REVIEW','ASSIGNED','IN_PROGRESS','RESOLVED','CLOSED','REJECTED')
     NOT NULL DEFAULT 'SUBMITTED',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (complaint_id),
   KEY idx_complaints_user (user_id),
   KEY idx_complaints_department_status (department_id, status),
   KEY idx_complaints_location (location_id),
+  KEY idx_complaints_priority_created (priority_score DESC, created_at ASC),
   CONSTRAINT fk_complaints_user FOREIGN KEY (user_id) REFERENCES users(user_id),
   CONSTRAINT fk_complaints_department FOREIGN KEY (department_id) REFERENCES departments(department_id)
     ON DELETE SET NULL,
-  CONSTRAINT fk_complaints_location FOREIGN KEY (location_id) REFERENCES locations(location_id)
+  CONSTRAINT fk_complaints_location FOREIGN KEY (location_id) REFERENCES locations(location_id),
+  CONSTRAINT fk_complaints_assessor FOREIGN KEY (assessed_by) REFERENCES users(user_id)
+    ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE assignments (
   assignment_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   complaint_id BIGINT UNSIGNED NOT NULL,
   user_id BIGINT UNSIGNED NOT NULL,
+  assigned_by BIGINT UNSIGNED NULL,
+  assignment_notes TEXT NULL,
   assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (assignment_id),
-  KEY idx_assignments_complaint (complaint_id),
+  UNIQUE KEY uq_assignments_complaint (complaint_id),
   KEY idx_assignments_user (user_id),
   CONSTRAINT fk_assignments_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(complaint_id),
-  CONSTRAINT fk_assignments_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+  CONSTRAINT fk_assignments_user FOREIGN KEY (user_id) REFERENCES users(user_id),
+  CONSTRAINT fk_assignments_assigner FOREIGN KEY (assigned_by) REFERENCES users(user_id)
+    ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE resolution_verification (
@@ -101,7 +110,7 @@ CREATE TABLE resolution_verification (
   verified_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (resolution_id),
-  KEY idx_resolution_complaint (complaint_id),
+  UNIQUE KEY uq_resolution_complaint (complaint_id),
   KEY idx_resolution_verifier (verified_by),
   KEY idx_resolution_status (verification_status),
   CONSTRAINT fk_resolution_complaint FOREIGN KEY (complaint_id) REFERENCES complaints(complaint_id),

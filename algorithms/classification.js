@@ -80,11 +80,13 @@ export function classifyComplaint({ title = "", category = "", description = "" 
     let score = 0;
     const matchedTokens = [];
 
-    // Direct category match bonus
-    for (const catKey of rule.categoryKeywords) {
-      if (normalizedCategory.includes(catKey) || catKey.includes(normalizedCategory)) {
-        score += 15;
-        matchedTokens.push(`category:${catKey}`);
+    // Direct category match bonus (ignore empty category)
+    if (normalizedCategory) {
+      for (const catKey of rule.categoryKeywords) {
+        if (normalizedCategory.includes(catKey) || catKey.includes(normalizedCategory)) {
+          score += 15;
+          matchedTokens.push(`category:${catKey}`);
+        }
       }
     }
 

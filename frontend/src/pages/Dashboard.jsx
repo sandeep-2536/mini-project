@@ -24,9 +24,10 @@ export default function Dashboard() {
   const [users, setUsers] = useState([]);
 
   function reloadSummary() {
+    setError("");
     api.get("/dashboard")
       .then(({ data }) => setDashboard(data.dashboard))
-      .catch(() => setError("Unable to load dashboard data."));
+      .catch((err) => setError(err.response?.data?.message || "Unable to load dashboard data."));
     if (user.role_name === "ADMIN") {
       api.get("/admin/users")
         .then(({ data }) => setUsers(data.users))
@@ -43,8 +44,20 @@ export default function Dashboard() {
     navigate("/login");
   }
 
+  const excludedMetricKeys = new Set([
+    "role",
+    "display_name",
+    "description",
+    "department_id",
+    "department_base_priority",
+    "department_sla_hours",
+    "department_complaints",
+    "pending_triage",
+    "critical_priority"
+  ]);
+
   const metrics = dashboard ? Object.entries(dashboard)
-    .filter(([key, value]) => key !== "role" && key !== "display_name" && key !== "description" && typeof value === "number")
+    .filter(([key, value]) => !excludedMetricKeys.has(key) && typeof value === "number")
     : [];
 
   return (
@@ -96,7 +109,7 @@ export default function Dashboard() {
 
         {/* SUPERVISOR & ADMIN WORKFLOW: Priority Assessment, Assignment & Triage */}
         {(user.role_name === "SUPERVISOR" || user.role_name === "ADMIN") && (
-          <SupervisorTriageSection user={user} onUpdateSummary={reloadSummary} />
+          <SupervisorTriageSection user={user} dashboard={dashboard} onUpdateSummary={reloadSummary} />
         )}
 
         <section className="profile-card">

@@ -41,6 +41,29 @@ async function seed() {
     );
   }
 
+  // Link seeded supervisor & field officers to departments if not already linked
+  const [allDepts] = await pool.execute("SELECT department_id, department_name FROM departments");
+  const deptIdByName = Object.fromEntries(allDepts.map(d => [d.department_name, d.department_id]));
+  if (deptIdByName["Roads & Infrastructure"]) {
+    await pool.execute(
+      "UPDATE users SET department_id = ? WHERE email IN (?, ?) AND department_id IS NULL",
+      [deptIdByName["Roads & Infrastructure"], "supervisor.north@civicissue.local", "officer.hubli@civicissue.local"]
+    );
+    await pool.execute(
+      `UPDATE departments d
+       JOIN users u ON u.email = 'supervisor.north@civicissue.local'
+       SET d.supervisor_id = u.user_id
+       WHERE d.department_id = ? AND d.supervisor_id IS NULL`,
+      [deptIdByName["Roads & Infrastructure"]]
+    );
+  }
+  if (deptIdByName["Water Supply"]) {
+    await pool.execute(
+      "UPDATE users SET department_id = ? WHERE email = ? AND department_id IS NULL",
+      [deptIdByName["Water Supply"], "officer.dharwad@civicissue.local"]
+    );
+  }
+
   const locations = [
     ["Vidyanagar Main Road", "Hubballi", "580031", 15.3647, 75.1240],
     ["Saptapur", "Dharwad", "580001", 15.4589, 75.0078],

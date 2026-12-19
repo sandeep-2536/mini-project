@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import pool from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
@@ -55,4 +56,9 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: "An unexpected server error occurred." });
 });
 
-app.listen(PORT, () => console.log(`Civic Issue API listening on http://localhost:${PORT}`));
+export default app;
+
+const isMainModule = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMainModule) {
+  app.listen(PORT, () => console.log(`Civic Issue API listening on http://localhost:${PORT}`));
+}

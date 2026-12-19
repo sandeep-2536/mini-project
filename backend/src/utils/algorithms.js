@@ -4,6 +4,7 @@
 import { classifyComplaint, DEPARTMENT_RULES } from "../../../algorithms/classification.js";
 import { calculateBasePriority, calculateAgedPriority, getPriorityTier } from "../../../algorithms/priority_calculation.js";
 import { ComplaintPriorityQueue } from "../../../algorithms/priority_queue.js";
+import { COMPLAINT_STATES, TRANSITION_RULES, validateStateTransition } from "../../../algorithms/resolution_state_machine.js";
 
 export {
   classifyComplaint,
@@ -11,5 +12,8 @@ export {
   calculateBasePriority,
   calculateAgedPriority,
   getPriorityTier,
-  ComplaintPriorityQueue
+  ComplaintPriorityQueue,
+  COMPLAINT_STATES,
+  TRANSITION_RULES,
+  validateStateTransition
 };

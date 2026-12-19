@@ -1276,10 +1276,6 @@
   cursor: pointer;
 }
 
-.file-drop-area input[type=\"file\"] {
-  display: none;
-}
-
 .file-preview-pill {
   margin-top: 8px;
   display: inline-block;
@@ -1289,4 +1285,112 @@
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 12px;
+}
+.lifecycle-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.lifecycle-step {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f1f5f3;
+  color: #718079;
+  border: 1px solid #e1ebe5;
+}
+.lifecycle-step.done {
+  background: #e7f3ec;
+  color: #17634f;
+  border-color: #b7d7c5;
+}
+.lifecycle-step.current {
+  background: #17634f;
+  color: #ffffff;
+  border-color: #17634f;
+}
+.lifecycle-step.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+.resolution-summary-box {
+  background: #f5fbf7;
+  border: 1px solid #cce5d6;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.resolution-summary-box.rejected-box {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.review-summary-card {
+  background: #f8faf8;
+  border: 1px solid #dce6e0;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.supervisor-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.analytics-card {
+  background: #f9fbf9;
+  border: 1px solid #e1ebe4;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.analytics-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #17634f;
+}
+.analytics-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.analytics-chip {
+  font-size: 11px;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid #d7e3dc;
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #273e36;
+}
+.overdue-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 6px;
+}
+.pdf-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef4f1;
+  color: #17634f;
+  border: 1px solid #c9ded3;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
 }
