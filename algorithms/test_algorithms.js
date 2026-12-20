@@ -162,4 +162,8 @@ console.log(`Transition RESOLVED -> REJECT_RESOLUTION (SUPERVISOR): ${t5.valid ?
 const t6 = validateStateTransition("RESOLVED", "APPROVE_RESOLUTION", "CITIZEN");
 console.log(`Illegal Transition Check (Citizen approval): ${!t6.valid ? "PASS (Blocked: " + t6.error + ")" : "FAIL"}`);
 
+// Test 6.7: Supervisor can reassign an in-progress complaint for operational reasons.
+const t7 = validateStateTransition("IN_PROGRESS", "REASSIGN", "SUPERVISOR");
+console.log(`Transition IN_PROGRESS -> REASSIGN (SUPERVISOR): ${t7.valid && t7.nextState === "ASSIGNED" ? "PASS (ASSIGNED)" : "FAIL"}`);
+
 console.log("\nAll algorithm tests completed successfully.");

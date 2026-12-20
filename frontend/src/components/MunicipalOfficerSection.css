@@ -1,5 +1,465 @@
-.municipal-workspace{margin:26px 0;background:#fff;border:1px solid #e5eaf1;border-radius:18px;padding:24px;box-shadow:0 8px 28px rgba(15,23,42,.045)}
-.municipal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}.municipal-heading h2{margin:4px 0 7px;color:#172033;font-size:22px}.municipal-heading p:not(.municipal-eyebrow){margin:0;color:#64748b;font-size:14px}.municipal-eyebrow{margin:0;color:#2563eb;font-size:11px;font-weight:800;letter-spacing:1.2px}.municipal-refresh,.municipal-allocation-controls button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}.municipal-refresh:disabled,.municipal-allocation-controls button:disabled{opacity:.6;cursor:wait}.municipal-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.municipal-stat-grid article{border:1px solid #e7edf5;border-radius:12px;padding:14px;background:#f8fafc}.municipal-stat-grid span{display:flex;align-items:center;gap:7px;color:#64748b;font-size:12px;font-weight:650}.municipal-stat-grid strong{display:block;margin-top:8px;color:#172033;font-size:25px}.municipal-filter-row{display:grid;grid-template-columns:minmax(220px,1fr) 190px 170px;gap:10px;margin:18px 0}.municipal-filter-row select,.municipal-search,.municipal-allocation-controls input{min-height:40px;border:1px solid #dbe3ed;border-radius:9px;background:#fff;padding:0 11px;color:#334155}.municipal-search{display:flex;align-items:center;gap:8px}.municipal-search input{border:0;outline:0;flex:1;min-width:0}.municipal-complaint-list{display:grid;gap:13px}.municipal-complaint-card{border:1px solid #e5eaf1;border-radius:13px;padding:17px}.municipal-card-top{display:flex;justify-content:space-between;gap:12px}.municipal-id{font-size:11px;color:#64748b;font-weight:750}.municipal-card-top h3{margin:4px 0;color:#172033;font-size:16px}.municipal-tags{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}.municipal-status,.municipal-overdue{border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800;background:#eef2ff;color:#3730a3}.municipal-overdue{background:#fff1f2;color:#be123c}.municipal-description{color:#475569;font-size:13px;line-height:1.5;margin:8px 0 12px}.municipal-meta{display:flex;gap:9px 18px;flex-wrap:wrap;color:#64748b;font-size:11px}.municipal-meta b{color:#334155}.municipal-allocation-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #edf1f5;margin-top:14px;padding-top:13px}.municipal-current-supervisor{font-size:12px;color:#334155}.municipal-current-supervisor small{display:block;color:#64748b;margin-top:4px}.municipal-allocation-controls{display:flex;gap:8px;flex:1;justify-content:flex-end}.municipal-allocation-controls input{max-width:280px;flex:1}.municipal-allocation-controls button{font-size:11px;padding:9px 12px;white-space:nowrap}.municipal-warning{font-size:12px;color:#b45309}.municipal-empty{padding:28px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px}.municipal-notice{margin:12px 0;padding:11px 13px;border-radius:9px;font-size:13px}.municipal-notice.success{background:#ecfdf5;color:#047857}.municipal-notice.error{background:#fff1f2;color:#be123c}
-@media(max-width:760px){.municipal-workspace{padding:16px}.municipal-heading{flex-direction:column}.municipal-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.municipal-filter-row{grid-template-columns:1fr}.municipal-allocation-controls{width:100%;justify-content:stretch}.municipal-allocation-controls input{max-width:none}.municipal-card-top{flex-direction:column}}
 
-.municipal-supervisor-panel{margin:18px 0;padding:15px;border:1px solid #e7edf5;border-radius:12px;background:#fbfdff}.municipal-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.municipal-panel-heading h3{margin:0;color:#172033;font-size:14px}.municipal-panel-heading span{color:#64748b;font-size:11px}.municipal-supervisor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.municipal-supervisor-grid article{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid #e5eaf1;border-radius:10px;background:#fff}.municipal-supervisor-grid article span,.municipal-supervisor-grid article small{color:#64748b;font-size:11px}.municipal-supervisor-grid article strong{color:#1e293b;font-size:13px}.municipal-supervisor-grid article b{margin-top:4px;color:#1d4ed8;font-size:12px}.municipal-no-supervisors{margin:0;color:#b45309;font-size:12px}
+.municipal-workspace {
+  margin: 26px 0;
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 8px 28px rgba(15,23,42,.045);
+  transition: box-shadow .2s ease;
+}
+
+.municipal-workspace:hover {
+  box-shadow: 0 10px 30px rgba(15,23,42,.07);
+}
+
+.municipal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.municipal-heading h2 {
+  margin: 4px 0 7px;
+  color: #172033;
+  font-size: 22px;
+}
+
+.municipal-heading p:not(.municipal-eyebrow) {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.municipal-eyebrow {
+  margin: 0;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.municipal-refresh,
+.municipal-allocation-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #1d4ed8;
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, opacity .2s ease;
+}
+
+.municipal-refresh:hover:not(:disabled),
+.municipal-allocation-controls button:hover:not(:disabled) {
+  background: #1e40af;
+  transform: translateY(-1px);
+}
+
+.municipal-refresh:active:not(:disabled),
+.municipal-allocation-controls button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.municipal-refresh:disabled,
+.municipal-allocation-controls button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.municipal-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.municipal-stat-grid article {
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  padding: 14px;
+  background: #f8fafc;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.municipal-stat-grid article:hover {
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.municipal-stat-grid span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.municipal-stat-grid strong {
+  display: block;
+  margin-top: 8px;
+  color: #172033;
+  font-size: 25px;
+}
+
+.municipal-filter-row {
+  display: grid;
+  grid-template-columns: minmax(220px,1fr) 190px 170px;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.municipal-filter-row select,
+.municipal-search,
+.municipal-allocation-controls input {
+  min-height: 40px;
+  border: 1px solid #dbe3ed;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 11px;
+  color: #334155;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.municipal-filter-row select:hover,
+.municipal-search:hover,
+.municipal-allocation-controls input:hover {
+  border-color: #94a3b8;
+}
+
+.municipal-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.municipal-search input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+}
+
+.municipal-complaint-list {
+  display: grid;
+  gap: 13px;
+}
+
+.municipal-complaint-card {
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  padding: 17px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.municipal-complaint-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 14px rgba(15,23,42,.04);
+}
+
+.municipal-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.municipal-id {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.municipal-card-top h3 {
+  margin: 4px 0;
+  color: #172033;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.municipal-tags {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.municipal-status,
+.municipal-overdue {
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.municipal-overdue {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.municipal-description {
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.municipal-meta {
+  display: flex;
+  gap: 9px 18px;
+  flex-wrap: wrap;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.municipal-meta b {
+  color: #334155;
+}
+
+.municipal-allocation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid #edf1f5;
+  margin-top: 14px;
+  padding-top: 13px;
+}
+
+.municipal-current-supervisor {
+  font-size: 12px;
+  color: #334155;
+}
+
+.municipal-current-supervisor small {
+  display: block;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.municipal-allocation-controls {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.municipal-allocation-controls input {
+  max-width: 280px;
+  flex: 1;
+  min-width: 0;
+}
+
+.municipal-allocation-controls button {
+  font-size: 11px;
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+
+.municipal-warning {
+  font-size: 12px;
+  color: #b45309;
+}
+
+.municipal-empty {
+  padding: 28px;
+  text-align: center;
+  color: #64748b;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.municipal-notice {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.municipal-notice.success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.municipal-notice.error {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+/* Supervisor management panel */
+
+.municipal-supervisor-panel {
+  margin: 18px 0;
+  padding: 15px;
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.municipal-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.municipal-panel-heading h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 14px;
+}
+
+.municipal-panel-heading span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.municipal-supervisor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 10px;
+}
+
+.municipal-supervisor-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.municipal-supervisor-grid article:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 3px 10px rgba(15,23,42,.04);
+}
+
+.municipal-supervisor-grid article span,
+.municipal-supervisor-grid article small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.municipal-supervisor-grid article strong {
+  color: #1e293b;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.municipal-supervisor-grid article b {
+  margin-top: 4px;
+  color: #1d4ed8;
+  font-size: 12px;
+}
+
+.municipal-no-supervisors {
+  margin: 0;
+  color: #b45309;
+  font-size: 12px;
+}
+
+/* Keyboard accessibility */
+
+.municipal-refresh:focus-visible,
+.municipal-allocation-controls button:focus-visible,
+.municipal-filter-row select:focus-visible,
+.municipal-search:focus-within,
+.municipal-allocation-controls input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Responsive dashboard layout */
+
+@media (max-width: 760px) {
+  .municipal-workspace {
+    padding: 16px;
+  }
+
+  .municipal-heading {
+    flex-direction: column;
+  }
+
+  .municipal-stat-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .municipal-filter-row {
+    grid-template-columns: 1fr;
+  }
+
+  .municipal-allocation-controls {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .municipal-allocation-controls input {
+    max-width: none;
+  }
+
+  .municipal-card-top {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .municipal-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .municipal-allocation-controls {
+    flex-wrap: wrap;
+  }
+
+  .municipal-allocation-controls input {
+    flex-basis: 100%;
+  }
+
+  .municipal-allocation-controls button {
+    flex: 1;
+  }
+
+  .municipal-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .municipal-supervisor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .municipal-workspace,
+  .municipal-stat-grid article,
+  .municipal-refresh,
+  .municipal-allocation-controls button,
+  .municipal-complaint-card,
+  .municipal-supervisor-grid article {
+    transition: none;
+  }
+
+  .municipal-refresh:hover:not(:disabled),
+  .municipal-allocation-controls button:hover:not(:disabled),
+  .municipal-stat-grid article:hover {
+    transform: none;
+  }
+}

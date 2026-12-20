@@ -34,7 +34,8 @@ export const TRANSITION_RULES = {
     { action: "REASSIGN", target: "ASSIGNED", allowedRoles: ["SUPERVISOR", "ADMIN"] }
   ],
   IN_PROGRESS: [
-    { action: "SUBMIT_RESOLUTION", target: "RESOLVED", allowedRoles: ["FIELD_OFFICER", "MUNICIPAL_OFFICER"] }
+    { action: "SUBMIT_RESOLUTION", target: "RESOLVED", allowedRoles: ["FIELD_OFFICER", "MUNICIPAL_OFFICER"] },
+    { action: "REASSIGN", target: "ASSIGNED", allowedRoles: ["SUPERVISOR", "ADMIN"] }
   ],
   RESOLVED: [
     { action: "APPROVE_RESOLUTION", target: "CLOSED", allowedRoles: ["SUPERVISOR", "ADMIN"] },

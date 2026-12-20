@@ -1227,7 +1227,12 @@ router.post(
       }
 
       // 2. Validate DFA transition (SUBMITTED / UNDER_REVIEW -> ASSIGN_OFFICER, ASSIGNED -> REASSIGN)
-      const action = complaint.status === "ASSIGNED" ? "REASSIGN" : "ASSIGN_OFFICER";
+      const [existingAss] = await connection.query(
+        "SELECT assignment_id, user_id FROM assignments WHERE complaint_id = ? FOR UPDATE",
+        [complaintId]
+      );
+      const isReassignment = existingAss.length > 0;
+      const action = isReassignment ? "REASSIGN" : "ASSIGN_OFFICER";
       const transition = validateStateTransition(complaint.status, action, req.user.role_name);
       if (!transition.valid) {
         await connection.rollback();
@@ -1253,20 +1258,20 @@ router.post(
         });
       }
 
-      // 4. Lock any existing assignment record and prevent redundant duplicate assignment
-      const [existingAss] = await connection.query(
-        "SELECT assignment_id, user_id FROM assignments WHERE complaint_id = ? FOR UPDATE",
-        [complaintId]
-      );
-
-      if (existingAss.length > 0 && Number(existingAss[0].user_id) === Number(officer_id) && complaint.status === "ASSIGNED") {
+      // 4. Prevent redundant assignment and require a reason when transferring an existing task.
+      if (isReassignment && Number(existingAss[0].user_id) === Number(officer_id)) {
         await connection.rollback();
         return res.status(409).json({
           message: `Complaint #${complaintId} is already assigned to ${officer.name}.`
         });
       }
 
-      if (existingAss.length > 0) {
+      if (isReassignment && !String(notes || "").trim()) {
+        await connection.rollback();
+        return res.status(400).json({ message: "Please provide a reason for reassigning this complaint." });
+      }
+
+      if (isReassignment) {
         await connection.query(
           "UPDATE assignments SET user_id = ?, assigned_by = ?, assignment_notes = ?, assigned_at = NOW() WHERE complaint_id = ?",
           [officer_id, req.user.user_id, notes || null, complaintId]
@@ -1379,7 +1384,7 @@ router.post(
   [
     param("id").isInt().toInt(),
     body("resolution_details").trim().isLength({ min: 10 }).withMessage("Resolution details must be at least 10 characters describing the work completed."),
-    body("evidence").optional().isArray().withMessage("Evidence must be an array of file paths.")
+    body("evidence").isArray({ min: 1 }).withMessage("At least one resolution proof file is required.")
   ],
   handleValidation,
   async (req, res, next) => {
@@ -1412,6 +1417,17 @@ router.post(
       if (!check.valid) {
         await connection.rollback();
         return res.status(409).json({ message: check.error });
+      }
+
+      // Resolution proof must reference files uploaded through this API.
+      const safeEvidence = evidence.every((item) => {
+        if (typeof item !== "string" || !/^uploads\/evidence-[A-Za-z0-9-]+\.(jpg|jpeg|png|webp|pdf)$/i.test(item)) return false;
+        const absolutePath = path.resolve(process.cwd(), item);
+        return absolutePath.startsWith(`${uploadDir}${path.sep}`) && fs.existsSync(absolutePath);
+      });
+      if (!safeEvidence) {
+        await connection.rollback();
+        return res.status(400).json({ message: "Resolution proof must contain valid files uploaded through the evidence upload endpoint." });
       }
 
       const evidenceJson = JSON.stringify(evidence);

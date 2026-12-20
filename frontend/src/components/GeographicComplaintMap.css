@@ -1,21 +1,238 @@
-.geo-map-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; margin: 24px 0; box-shadow: 0 8px 24px rgba(15, 23, 42, .05); }
-.geo-map-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.geo-map-heading h2 { margin: 4px 0 8px; color: #172033; font-size: 1.25rem; }
-.geo-map-eyebrow { margin: 0; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .1em; }
-.geo-map-description { margin: 0; color: #64748b; font-size: .9rem; }
-.geo-map-refresh { border: 0; border-radius: 8px; padding: 10px 14px; background: #173b68; color: #fff; font-weight: 600; cursor: pointer; }
-.geo-map-refresh:disabled { opacity: .6; cursor: wait; }
-.geo-map-toolbar { display: flex; align-items: center; gap: 12px; margin: 18px 0 12px; flex-wrap: wrap; }
-.geo-map-toolbar label { color: #475569; font-size: .88rem; font-weight: 600; }
-.geo-map-toolbar select { min-width: 170px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #fff; color: #172033; }
-.geo-map-count { margin-left: auto; color: #475569; font-size: .85rem; font-weight: 600; }
-.geo-map-container { height: 440px; width: 100%; overflow: hidden; border-radius: 12px; border: 1px solid #e2e8f0; z-index: 0; }
-.geo-map-container .leaflet-container { height: 100%; width: 100%; font: inherit; }
-.geo-map-popup { display: grid; gap: 5px; min-width: 180px; color: #334155; font-size: 12px; }
-.geo-map-popup strong { color: #0f172a; font-size: 13px; }
-.geo-map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 15px; color: #475569; font-size: .8rem; }
-.priority-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
-.priority-dot.critical { background: #dc2626; } .priority-dot.high { background: #ea580c; } .priority-dot.medium { background: #d97706; } .priority-dot.low { background: #16a34a; }
-.geo-map-note, .geo-map-message { color: #64748b; font-size: .82rem; margin: 12px 0 0; }
-.geo-map-error { padding: 10px 12px; margin: 12px 0; border-radius: 8px; color: #991b1b; background: #fee2e2; }
-@media (max-width: 640px) { .geo-map-card { padding: 16px; } .geo-map-heading { flex-direction: column; } .geo-map-container { height: 340px; } .geo-map-count { width: 100%; margin-left: 0; } }
+
+.geo-map-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px 0;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+  transition: box-shadow .2s ease;
+}
+
+.geo-map-card:hover {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+}
+
+.geo-map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.geo-map-heading h2 {
+  margin: 4px 0 8px;
+  color: #172033;
+  font-size: 1.25rem;
+}
+
+.geo-map-eyebrow {
+  margin: 0;
+  color: #64748b;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.geo-map-description {
+  margin: 0;
+  color: #64748b;
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.geo-map-refresh {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #173b68;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, opacity .2s ease, transform .2s ease;
+}
+
+.geo-map-refresh:hover:not(:disabled) {
+  background: #214d80;
+  transform: translateY(-1px);
+}
+
+.geo-map-refresh:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.geo-map-refresh:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.geo-map-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+  flex-wrap: wrap;
+}
+
+.geo-map-toolbar label {
+  color: #475569;
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.geo-map-toolbar select {
+  min-width: 170px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #172033;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.geo-map-toolbar select:hover {
+  border-color: #94a3b8;
+}
+
+.geo-map-count {
+  margin-left: auto;
+  color: #475569;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.geo-map-container {
+  height: 440px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  z-index: 0;
+}
+
+.geo-map-container .leaflet-container {
+  height: 100%;
+  width: 100%;
+  font: inherit;
+}
+
+.geo-map-popup {
+  display: grid;
+  gap: 5px;
+  min-width: 180px;
+  max-width: 260px;
+  color: #334155;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.geo-map-popup strong {
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.geo-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 15px;
+  color: #475569;
+  font-size: .8rem;
+}
+
+.priority-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+.priority-dot.critical {
+  background: #dc2626;
+}
+
+.priority-dot.high {
+  background: #ea580c;
+}
+
+.priority-dot.medium {
+  background: #d97706;
+}
+
+.priority-dot.low {
+  background: #16a34a;
+}
+
+.geo-map-note,
+.geo-map-message {
+  color: #64748b;
+  font-size: .82rem;
+  line-height: 1.5;
+  margin: 12px 0 0;
+}
+
+.geo-map-error {
+  padding: 10px 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  color: #991b1b;
+  background: #fee2e2;
+  line-height: 1.5;
+}
+
+.geo-map-refresh:focus-visible,
+.geo-map-toolbar select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .geo-map-card {
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .geo-map-heading {
+    flex-direction: column;
+  }
+
+  .geo-map-refresh {
+    width: 100%;
+  }
+
+  .geo-map-toolbar {
+    align-items: stretch;
+  }
+
+  .geo-map-toolbar select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .geo-map-container {
+    height: 340px;
+  }
+
+  .geo-map-count {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .geo-map-legend {
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-map-card,
+  .geo-map-refresh,
+  .geo-map-toolbar select {
+    transition: none;
+  }
+
+  .geo-map-refresh:hover:not(:disabled) {
+    transform: none;
+  }
+}

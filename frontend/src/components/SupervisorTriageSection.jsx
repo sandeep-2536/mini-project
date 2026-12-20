@@ -178,7 +178,7 @@ export default function SupervisorTriageSection({ user, dashboard, onUpdateSumma
 
   const openAssignModal = async (item) => {
     setAssignModalComplaint(item);
-    setAssignmentRemarks(item.assignment_notes || "");
+    setAssignmentRemarks(item.assigned_officer_id ? "" : (item.assignment_notes || ""));
     setMessage(null);
     try {
       const deptParam = item.department_id ? `?department_id=${item.department_id}` : "";
@@ -198,6 +198,11 @@ export default function SupervisorTriageSection({ user, dashboard, onUpdateSumma
   const handleAssignSubmit = async (e) => {
     e.preventDefault();
     if (!assignModalComplaint || !selectedOfficerId) return;
+    const isReassignment = Boolean(assignModalComplaint.assigned_officer_id);
+    if (isReassignment && !assignmentRemarks.trim()) {
+      setMessage({ type: "error", text: "Please provide a reason for reassigning this complaint." });
+      return;
+    }
     setSubmitting(true);
     setMessage(null);
 
@@ -423,7 +428,7 @@ export default function SupervisorTriageSection({ user, dashboard, onUpdateSumma
               ) : (
                 complaints.map((item) => {
                   const canTriage = ["SUBMITTED", "UNDER_REVIEW", "ASSIGNED", "IN_PROGRESS"].includes(item.status);
-                  const canAssign = ["SUBMITTED", "UNDER_REVIEW", "ASSIGNED"].includes(item.status);
+                  const canAssign = ["SUBMITTED", "UNDER_REVIEW", "ASSIGNED", "IN_PROGRESS"].includes(item.status);
                   return (
                     <tr key={item.complaint_id} className={item.priority_tier === "CRITICAL" ? "row-critical" : ""}>
                       <td><strong>#{item.complaint_id}</strong></td>
@@ -734,10 +739,11 @@ export default function SupervisorTriageSection({ user, dashboard, onUpdateSumma
               </div>
 
               <div className="form-group">
-                <label>Assignment Instructions / Notes</label>
+                <label>{assignModalComplaint.assigned_officer_id ? "Reassignment Reason *" : "Assignment Instructions / Notes"}</label>
                 <textarea
                   rows="3"
-                  placeholder="Inspect site and submit photographic proof..."
+                  required={Boolean(assignModalComplaint.assigned_officer_id)}
+                  placeholder={assignModalComplaint.assigned_officer_id ? "Explain why this complaint must be reassigned..." : "Inspect site and submit photographic proof..."}
                   value={assignmentRemarks}
                   onChange={(e) => setAssignmentRemarks(e.target.value)}
                 />

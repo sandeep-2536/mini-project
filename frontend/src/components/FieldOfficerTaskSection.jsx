@@ -90,6 +90,14 @@ export default function FieldOfficerTaskSection({ user, onUpdateSummary }) {
     e.preventDefault();
     if (!resolvingTask) return;
     setFormError("");
+    if (!evidenceFile) {
+      setFormError("Please attach at least one proof file before submitting the resolution.");
+      return;
+    }
+    if (resolutionDetails.trim().length < 10) {
+      setFormError("Please provide at least 10 characters describing the completed work.");
+      return;
+    }
     setSubmitting(true);
 
     try {
