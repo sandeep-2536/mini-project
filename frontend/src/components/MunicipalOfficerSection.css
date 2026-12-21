@@ -1,15 +1,15 @@
 .municipal-workspace {
-  margin: 26px 0;
-  background: #fff;
-  border: 1px solid #e5eaf1;
-  border-radius: 18px;
+  margin: 24px 0;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
   padding: 24px;
-  box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
-  transition: box-shadow .2s ease;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .municipal-workspace:hover {
-  box-shadow: 0 10px 30px rgba(15, 23, 42, .07);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.05));
 }
 
 .municipal-heading {
@@ -23,24 +23,26 @@
 
 .municipal-heading h2 {
   margin: 4px 0 7px;
-  color: #172033;
-  font-size: 22px;
+  color: var(--text, #0f172a);
+  font: 800 21px Manrope, sans-serif;
+  letter-spacing: -0.4px;
 }
 
 .municipal-heading p:not(.municipal-eyebrow) {
   margin: 0;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
   max-width: 680px;
 }
 
 .municipal-eyebrow {
   margin: 0;
-  color: #2563eb;
+  color: var(--brand, #1d4ed8);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
 }
 
 .municipal-heading-actions {
@@ -58,46 +60,50 @@
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 9px;
-  background: #1d4ed8;
-  color: #fff;
-  padding: 10px 14px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--brand, #1d4ed8);
+  color: #ffffff;
+  padding: 10px 15px;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-  transition: background .2s ease, transform .2s ease, opacity .2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.municipal-create-btn {
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.22);
 }
 
 .municipal-refresh {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: var(--brand-soft, #eff6ff);
+  color: var(--brand, #1d4ed8);
+  border: 1px solid var(--brand-border, #bfdbfe);
 }
 
 .municipal-refresh:hover:not(:disabled) {
-  background: #dbeafe;
+  background: var(--brand-soft-hover, #dbeafe);
   transform: translateY(-1px);
 }
 
 .municipal-create-btn:hover:not(:disabled),
 .municipal-quick-btn:hover:not(:disabled) {
-  background: #1e40af;
+  background: var(--brand-hover, #1e40af);
   transform: translateY(-1px);
 }
 
 .municipal-quick-btn.secondary {
-  background: #f1f5f9;
-  color: #1e293b;
-  border: 1px solid #cbd5e1;
+  background: var(--surface-muted, #f1f5f9);
+  color: var(--text-secondary, #334155);
+  border: 1px solid var(--border-strong, #cbd5e1);
 }
 
 .municipal-quick-btn.secondary:hover:not(:disabled) {
-  background: #e2e8f0;
+  background: var(--border, #e2e8f0);
 }
 
 .municipal-refresh:disabled,
 .municipal-create-btn:disabled {
-  opacity: .6;
+  opacity: 0.6;
   cursor: wait;
 }
 
@@ -109,40 +115,41 @@
 }
 
 .municipal-stat-grid article {
-  border: 1px solid #e7edf5;
-  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
   padding: 14px;
-  background: #f8fafc;
-  transition: border-color .2s ease, transform .2s ease;
+  background: var(--surface-subtle, #f8fafc);
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
 
 .municipal-stat-grid article:hover {
-  border-color: #cbd5e1;
-  transform: translateY(-2px);
+  border-color: var(--brand-border, #bfdbfe);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
+  transform: translateY(-1px);
 }
 
 .municipal-stat-grid span {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .municipal-stat-grid strong {
   display: block;
   margin-top: 8px;
-  color: #172033;
-  font-size: 24px;
+  color: var(--text, #0f172a);
+  font: 800 24px Manrope, sans-serif;
 }
 
 .municipal-tabs {
   display: flex;
   gap: 6px;
   padding: 4px;
-  background: #f1f5f9;
-  border-radius: 11px;
+  background: var(--surface-muted, #f1f5f9);
+  border-radius: 10px;
   width: fit-content;
   margin: 18px 0 14px;
 }
@@ -150,27 +157,27 @@
 .municipal-tab {
   border: 0;
   background: transparent;
-  color: #475569;
+  color: var(--text-body, #475569);
   font-size: 13px;
   font-weight: 700;
   padding: 8px 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm, 8px);
   cursor: pointer;
-  transition: background .15s ease, color .15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .municipal-tab.active {
-  background: #fff;
-  color: #1d4ed8;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+  background: var(--surface, #ffffff);
+  color: var(--brand, #1d4ed8);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.04));
 }
 
 .municipal-supervisor-panel {
   margin: 12px 0 22px;
   padding: 16px;
-  border: 1px solid #e7edf5;
-  border-radius: 12px;
-  background: #fbfdff;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-subtle, #f8fafc);
 }
 
 .municipal-panel-heading {
@@ -187,12 +194,12 @@
 
 .municipal-panel-heading h3 {
   margin: 0;
-  color: #172033;
-  font-size: 15px;
+  color: var(--text, #0f172a);
+  font: 700 15px Manrope, sans-serif;
 }
 
 .municipal-panel-heading span {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 12px;
 }
 
@@ -207,15 +214,15 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  border: 1px solid #e5eaf1;
-  border-radius: 11px;
-  background: #fff;
-  transition: border-color .2s ease, box-shadow .2s ease;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface, #ffffff);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .municipal-supervisor-grid article:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, .05);
+  border-color: var(--brand-border, #bfdbfe);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.05));
 }
 
 .municipal-sup-header {
@@ -226,52 +233,52 @@
 }
 
 .municipal-dept-label {
-  color: #2563eb;
+  color: var(--brand, #1d4ed8);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .5px;
+  letter-spacing: 0.5px;
 }
 
 .municipal-sla-chip {
   font-size: 10px;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 12px;
-  background: #f1f5f9;
-  color: #475569;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted, #f1f5f9);
+  color: var(--text-body, #475569);
 }
 
 .municipal-supervisor-grid article strong {
-  color: #1e293b;
+  color: var(--text, #0f172a);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 
 .municipal-supervisor-grid article small {
-  color: #64748b;
+  color: var(--text-muted, #64748b);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
 
 .municipal-unassigned-text {
-  color: #b45309 !important;
+  color: var(--warning, #b45309) !important;
 }
 
 .municipal-inline-create {
   align-self: flex-start;
-  border: 1px dashed #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border: 1px dashed var(--brand-border, #bfdbfe);
+  background: var(--brand-soft, #eff6ff);
+  color: var(--brand, #1d4ed8);
   font-size: 11px;
   font-weight: 700;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .municipal-inline-create:hover {
-  background: #dbeafe;
+  background: var(--brand-soft-hover, #dbeafe);
 }
 
 .municipal-sup-metrics {
@@ -280,11 +287,11 @@
   gap: 6px;
   margin-top: 6px;
   padding-top: 8px;
-  border-top: 1px solid #edf2f7;
+  border-top: 1px solid var(--border-subtle, #edf2f7);
 }
 
 .municipal-sup-metrics div {
-  background: #f8fafc;
+  background: var(--surface-subtle, #f8fafc);
   border-radius: 7px;
   padding: 5px 7px;
   display: flex;
@@ -294,20 +301,20 @@
 
 .municipal-sup-metrics span {
   font-size: 10px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .municipal-sup-metrics b {
   font-size: 13px;
-  color: #0f172a;
+  color: var(--text, #0f172a);
 }
 
 .municipal-sup-metrics div.overdue {
-  background: #fff1f2;
+  background: var(--danger-bg, #fef2f2);
 }
 
 .municipal-sup-metrics div.overdue b {
-  color: #be123c;
+  color: var(--danger, #b91c1c);
 }
 
 .municipal-sup-footer {
@@ -316,18 +323,18 @@
   align-items: center;
   margin-top: 4px;
   padding-top: 6px;
-  border-top: 1px dashed #e2e8f0;
+  border-top: 1px dashed var(--border-strong, #cbd5e1);
   font-size: 11px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .municipal-sup-footer b {
-  color: #1d4ed8;
+  color: var(--brand, #1d4ed8);
 }
 
 .municipal-no-supervisors {
   margin: 0;
-  color: #b45309;
+  color: var(--warning, #b45309);
   font-size: 12px;
 }
 
@@ -342,24 +349,32 @@
 .municipal-search,
 .municipal-staff-toolbar select {
   min-height: 40px;
-  border: 1px solid #dbe3ed;
-  border-radius: 9px;
-  background: #fff;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface, #ffffff);
   padding: 0 11px;
-  color: #334155;
-  transition: border-color .2s ease, box-shadow .2s ease;
+  color: var(--text-secondary, #334155);
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .municipal-filter-row select:hover,
 .municipal-search:hover,
 .municipal-staff-toolbar select:hover {
-  border-color: #94a3b8;
+  border-color: var(--text-subtle, #94a3b8);
 }
 
 .municipal-search {
   display: flex;
   align-items: center;
   gap: 8px;
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.municipal-search:focus-within {
+  background: var(--surface, #ffffff);
+  border-color: var(--brand, #1d4ed8);
+  box-shadow: 0 0 0 3px var(--brand-ring, rgba(29, 78, 216, 0.16));
 }
 
 .municipal-search input {
@@ -368,6 +383,7 @@
   flex: 1;
   min-width: 0;
   background: transparent;
+  color: var(--text, #0f172a);
 }
 
 .municipal-complaint-list {
@@ -376,15 +392,16 @@
 }
 
 .municipal-complaint-card {
-  border: 1px solid #e5eaf1;
-  border-radius: 13px;
-  padding: 17px;
-  transition: border-color .2s ease, box-shadow .2s ease;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  padding: 18px;
+  background: var(--surface, #ffffff);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .municipal-complaint-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, .04);
+  border-color: var(--brand-border, #bfdbfe);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(15, 23, 42, 0.05));
 }
 
 .municipal-card-top {
@@ -395,14 +412,14 @@
 
 .municipal-id {
   font-size: 11px;
-  color: #64748b;
-  font-weight: 750;
+  color: var(--brand, #1d4ed8);
+  font-weight: 800;
 }
 
 .municipal-card-top h3 {
   margin: 4px 0;
-  color: #172033;
-  font-size: 16px;
+  color: var(--text, #0f172a);
+  font: 700 16px Manrope, sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -415,23 +432,25 @@
 
 .municipal-status,
 .municipal-overdue {
-  border-radius: 20px;
-  padding: 5px 9px;
+  border-radius: 999px;
+  padding: 5px 10px;
   font-size: 10px;
   font-weight: 800;
-  background: #eef2ff;
-  color: #3730a3;
+  background: var(--brand-soft, #eff6ff);
+  color: var(--brand, #1d4ed8);
+  border: 1px solid var(--brand-border, #bfdbfe);
 }
 
 .municipal-overdue {
-  background: #fff1f2;
-  color: #be123c;
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger, #b91c1c);
+  border-color: var(--danger-border, #fecaca);
 }
 
 .municipal-description {
-  color: #475569;
+  color: var(--text-body, #475569);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 8px 0 12px;
   overflow-wrap: anywhere;
 }
@@ -440,12 +459,12 @@
   display: flex;
   gap: 9px 18px;
   flex-wrap: wrap;
-  color: #64748b;
-  font-size: 11px;
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
 }
 
 .municipal-meta b {
-  color: #334155;
+  color: var(--text-secondary, #334155);
 }
 
 .municipal-ownership-row {
@@ -453,31 +472,32 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 20px;
-  border-top: 1px solid #edf1f5;
+  border-top: 1px solid var(--border-subtle, #edf2f7);
   margin-top: 13px;
   padding-top: 12px;
   font-size: 12px;
-  color: #334155;
+  color: var(--text-secondary, #334155);
 }
 
 .municipal-warning {
   font-size: 12px;
-  color: #b45309;
+  color: var(--warning, #b45309);
   font-weight: 600;
 }
 
 .municipal-empty {
-  padding: 28px;
+  padding: 32px;
   text-align: center;
-  color: #64748b;
-  background: #f8fafc;
-  border-radius: 12px;
+  color: var(--text-muted, #64748b);
+  background: var(--surface-subtle, #f8fafc);
+  border: 1px dashed var(--border-strong, #cbd5e1);
+  border-radius: var(--radius-md, 12px);
 }
 
 .municipal-notice {
   margin: 12px 0;
-  padding: 11px 13px;
-  border-radius: 9px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 8px);
   font-size: 13px;
   line-height: 1.5;
   display: flex;
@@ -487,15 +507,15 @@
 }
 
 .municipal-notice.success {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+  background: var(--success-bg, #ecfdf5);
+  color: var(--success, #047857);
+  border: 1px solid var(--success-border, #a7f3d0);
 }
 
 .municipal-notice.error {
-  background: #fff1f2;
-  color: #be123c;
-  border: 1px solid #fecdd3;
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger, #b91c1c);
+  border: 1px solid var(--danger-border, #fecaca);
 }
 
 .municipal-notice-close {
@@ -507,8 +527,7 @@
   display: flex;
 }
 
-/* Staff directory tab */
-
+/* Staff Directory Tab */
 .municipal-staff-panel {
   margin-top: 10px;
 }
@@ -530,8 +549,8 @@
 
 .municipal-table-wrap {
   overflow-x: auto;
-  border: 1px solid #e5eaf1;
-  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-sm, 8px);
 }
 
 .municipal-staff-table {
@@ -544,14 +563,16 @@
 .municipal-staff-table td {
   padding: 12px 14px;
   text-align: left;
-  border-bottom: 1px solid #edf1f5;
+  border-bottom: 1px solid var(--border-subtle, #edf2f7);
 }
 
 .municipal-staff-table th {
-  background: #f8fafc;
-  color: #475569;
-  font-size: 12px;
+  background: var(--surface-subtle, #f8fafc);
+  color: var(--text-body, #475569);
+  font-size: 11px;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
 .municipal-staff-table tr:last-child td {
@@ -561,27 +582,29 @@
 .municipal-role-badge {
   display: inline-block;
   padding: 3px 9px;
-  border-radius: 12px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
 }
 
 .municipal-role-badge.role-supervisor {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--brand-soft, #eff6ff);
+  color: var(--brand, #1d4ed8);
+  border: 1px solid var(--brand-border, #bfdbfe);
 }
 
 .municipal-role-badge.role-field_officer {
-  background: #ecfdf5;
-  color: #065f46;
+  background: var(--success-bg, #ecfdf5);
+  color: var(--success, #047857);
+  border: 1px solid var(--success-border, #a7f3d0);
 }
 
 /* Create Staff Modal */
-
 .municipal-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, .45);
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -592,10 +615,10 @@
 .municipal-modal {
   width: 100%;
   max-width: 560px;
-  background: #fff;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, .25);
+  background: var(--surface, #ffffff);
+  border-radius: var(--radius-lg, 16px);
+  padding: 26px;
+  box-shadow: var(--shadow-lg, 0 24px 64px rgba(15, 41, 66, 0.22));
   max-height: 92vh;
   overflow-y: auto;
 }
@@ -605,28 +628,30 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle, #edf2f7);
 }
 
 .municipal-modal-header h3 {
   margin: 0 0 4px;
-  font-size: 18px;
-  color: #172033;
+  font: 800 18px Manrope, sans-serif;
+  color: var(--text, #0f172a);
 }
 
 .municipal-modal-header p {
   margin: 0;
   font-size: 13px;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 }
 
 .municipal-modal-close {
   border: 0;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--surface-muted, #f1f5f9);
+  color: var(--text-body, #475569);
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm, 8px);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -634,7 +659,8 @@
 }
 
 .municipal-modal-close:hover {
-  background: #e2e8f0;
+  background: var(--border, #e2e8f0);
+  color: var(--text, #0f172a);
 }
 
 .municipal-staff-form {
@@ -647,20 +673,28 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
-  font-weight: 650;
-  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary, #334155);
 }
 
 .municipal-staff-form input,
 .municipal-staff-form select {
   min-height: 40px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  border-radius: var(--radius-sm, 8px);
   padding: 0 11px;
   font-size: 13px;
-  color: #0f172a;
-  background: #fff;
+  color: var(--text, #0f172a);
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.municipal-staff-form input:focus,
+.municipal-staff-form select:focus {
+  outline: none;
+  background: var(--surface, #ffffff);
+  border-color: var(--brand, #1d4ed8);
+  box-shadow: 0 0 0 3px var(--brand-ring, rgba(29, 78, 216, 0.16));
 }
 
 .municipal-form-row {
@@ -672,44 +706,45 @@
 .municipal-form-hint {
   margin: -4px 0 0;
   font-size: 12px;
-  color: #1d4ed8;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 8px 11px;
-  border-radius: 8px;
+  color: var(--brand, #1d4ed8);
+  background: var(--brand-soft, #eff6ff);
+  border: 1px solid var(--brand-border, #bfdbfe);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 8px);
 }
 
 .municipal-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 4px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle, #edf2f7);
 }
 
 .municipal-cancel-btn {
-  border: 1px solid #cbd5e1;
-  background: #fff;
-  color: #334155;
-  padding: 10px 14px;
-  border-radius: 9px;
+  border: 1px solid var(--border-strong, #cbd5e1);
+  background: var(--surface, #ffffff);
+  color: var(--text-secondary, #334155);
+  padding: 10px 15px;
+  border-radius: var(--radius-sm, 8px);
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
 }
 
 .municipal-cancel-btn:hover {
-  background: #f8fafc;
+  background: var(--surface-muted, #f1f5f9);
 }
 
-/* Accessibility & responsive layout */
-
+/* Accessibility & Responsive */
 .municipal-refresh:focus-visible,
 .municipal-create-btn:focus-visible,
 .municipal-tab:focus-visible,
 .municipal-filter-row select:focus-visible,
 .municipal-search:focus-within {
-  outline: 2px solid #2563eb;
-  outline-offset: 3px;
+  outline: 2px solid var(--brand, #1d4ed8);
+  outline-offset: 2px;
 }
 
 @media (max-width: 1024px) {
