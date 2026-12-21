@@ -112,7 +112,7 @@ export default function Dashboard() {
           <FieldOfficerTaskSection user={user} onUpdateSummary={reloadSummary} />
         )}
 
-        {/* MUNICIPAL OFFICER WORKFLOW: Municipality-wide monitoring & supervisor allocation */}
+        {/* MUNICIPAL OFFICER WORKFLOW: Supervisor oversight & creating Supervisor / Field Officer accounts */}
         {user.role_name === "MUNICIPAL_OFFICER" && (
           <MunicipalOfficerSection onUpdateSummary={reloadSummary} />
         )}

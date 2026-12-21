@@ -229,7 +229,19 @@ function executeSql(sqlText, params = []) {
     return [found.slice(0, 1), []];
   }
 
-  // Department lookup by name / fallback
+  // Department lookup by name / fallback (includes designated supervisor join)
+  if (sql.includes("FROM departments d") && sql.includes("WHERE d.department_name = ?")) {
+    const d = db.departments.find((x) => x.department_name === params[0]);
+    if (!d) return [[], []];
+    const sup = d.supervisor_id ? db.users.find((u) => u.user_id === d.supervisor_id && u.role_name === "SUPERVISOR") : null;
+    return [[{ ...d, supervisor_name: sup?.name || null }], []];
+  }
+  if (sql.includes("FROM departments d") && sql.includes("ORDER BY d.department_id ASC LIMIT 1")) {
+    const d = db.departments[0];
+    if (!d) return [[], []];
+    const sup = d.supervisor_id ? db.users.find((u) => u.user_id === d.supervisor_id && u.role_name === "SUPERVISOR") : null;
+    return [[{ ...d, supervisor_name: sup?.name || null }], []];
+  }
   if (sql.startsWith("SELECT department_id, department_name, base_priority FROM departments WHERE department_name = ?")) {
     const d = db.departments.find((x) => x.department_name === params[0]);
     return [d ? [d] : [], []];
@@ -1129,6 +1141,41 @@ try {
     assert.equal(r.data.status, "REJECTED");
     const c2Dash = await citizen2.request("GET", "/dashboard");
     assert.equal(c2Dash.data.dashboard.rejected_complaints, 1);
+  });
+
+  await test("Municipal Officer hierarchy: cannot assign complaints to supervisor, can only create SUPERVISOR/FIELD_OFFICER", async () => {
+    // Complaint-to-supervisor allocation endpoint removed
+    const oldAssign = await muniOfficer.request("POST", "/complaints/1/municipal-assign", {
+      body: { supervisor_id: 2 }
+    });
+    assert.equal(oldAssign.status, 404);
+
+    // Municipal Officer cannot create ADMIN or MUNICIPAL_OFFICER
+    const badRoleAdmin = await muniOfficer.request("POST", "/municipal/staff", {
+      body: {
+        name: "Unauthorized Admin",
+        email: "bad.admin@civicissue.local",
+        password: "StrongPassword@1",
+        role_name: "ADMIN"
+      }
+    });
+    assert.equal(badRoleAdmin.status, 400);
+
+    const badRoleMuni = await muniOfficer.request("POST", "/municipal/staff", {
+      body: {
+        name: "Unauthorized Muni",
+        email: "bad.muni@civicissue.local",
+        password: "StrongPassword@1",
+        role_name: "MUNICIPAL_OFFICER"
+      }
+    });
+    assert.equal(badRoleMuni.status, 400);
+
+    // Lower roles cannot access /municipal/staff
+    assert.equal((await supRoads.request("GET", "/municipal/staff")).status, 403);
+    assert.equal((await citizen1.request("POST", "/municipal/staff", {
+      body: { name: "Hacker", email: "hack@example.com", password: "StrongPassword@1", role_name: "SUPERVISOR" }
+    })).status, 403);
   });
 
 } finally {

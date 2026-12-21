@@ -29,7 +29,11 @@ const permissions = {
   MUNICIPAL_OFFICER: [
     "profile:read:self",
     "dashboard:read:municipal",
-    "supervisors:oversee:all"
+    "supervisors:oversee:all",
+    "complaint:read:all",
+    "staff:read:supervisors_and_officers",
+    "staff:create:supervisor",
+    "staff:create:field_officer"
   ],
   ADMIN: [
     "profile:read:self",

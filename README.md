@@ -10,9 +10,9 @@ This includes end-to-end registration, authentication, role-based dashboards, au
 | Role | Intended access in this module |
 |---|---|
 | `CITIZEN` | Register, sign in, submit complaints (FR-02) and track own grievances |
-| `MUNICIPAL_OFFICER` | Sign in, monitor complaints across departments, review supervisor workload, and allocate complaints to department supervisors |
-| `FIELD_OFFICER` | Sign in, view field-officer dashboard and aggregate assignment count |
-| `SUPERVISOR` | Sign in, view department-scoped complaints, assess priority formula $B$, and dispatch |
+| `MUNICIPAL_OFFICER` | Above `SUPERVISOR`: supervise department supervisors, monitor cross-department complaints/SLAs, and create `SUPERVISOR` or `FIELD_OFFICER` accounts |
+| `SUPERVISOR` | Receives complaints directly for their department, assesses priority formula $B$, assigns department field officers, and verifies resolutions |
+| `FIELD_OFFICER` | Sign in, view assigned tasks, start work, and submit resolution details with proof |
 | `ADMIN` | Sign in, create/configure departments, assign supervisors, initialize base priority, and provision staff |
 
 Public registration always creates a `CITIZEN`. Staff roles are provisioned by the seed script or by a controlled administrative process. The client never chooses its own role.
@@ -159,8 +159,10 @@ All endpoints are prefixed with `/api`.
 | `POST` | `/complaints` | `CITIZEN` | Submit complaint with department classification/triage |
 | `GET` | `/complaints/my` | `CITIZEN` | Retrieve citizen's submitted complaints |
 | `GET` | `/complaints` | Supervisor, municipal officer, admin | List/filter complaints within the caller's permitted scope |
-| `GET` | `/complaints/municipal/supervisors` | `MUNICIPAL_OFFICER`, `ADMIN` | List department supervisors for municipal allocation |
-| `POST` | `/complaints/:complaintId/municipal-assign` | `MUNICIPAL_OFFICER`, `ADMIN` | Allocate a complaint to its department supervisor |
+| `GET` | `/municipal/departments` | `MUNICIPAL_OFFICER`, `ADMIN` | List departments with supervisor, SLA, and field officer count |
+| `GET` | `/municipal/supervisors` | `MUNICIPAL_OFFICER`, `ADMIN` | Supervise department supervisors with live complaint and SLA metrics |
+| `GET` | `/municipal/staff` | `MUNICIPAL_OFFICER`, `ADMIN` | List all `SUPERVISOR` and `FIELD_OFFICER` accounts |
+| `POST` | `/municipal/staff` | `MUNICIPAL_OFFICER`, `ADMIN` + CSRF | Create a `SUPERVISOR` or `FIELD_OFFICER` account |
 | `GET` | `/complaints/officers/available` | `SUPERVISOR`, `ADMIN` | List eligible field officers and active workloads |
 | `GET` | `/complaints/assigned/my` | `FIELD_OFFICER` | List tasks assigned to the signed-in field officer |
 | `GET` | `/complaints/verifications/pending` | `SUPERVISOR`, `ADMIN` | List resolutions awaiting supervisor verification |

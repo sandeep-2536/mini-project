@@ -30,11 +30,11 @@ export const TRANSITION_RULES = {
     { action: "REJECT", target: "REJECTED", allowedRoles: ["SUPERVISOR", "ADMIN"] }
   ],
   ASSIGNED: [
-    { action: "START_WORK", target: "IN_PROGRESS", allowedRoles: ["FIELD_OFFICER", "MUNICIPAL_OFFICER"] },
+    { action: "START_WORK", target: "IN_PROGRESS", allowedRoles: ["FIELD_OFFICER"] },
     { action: "REASSIGN", target: "ASSIGNED", allowedRoles: ["SUPERVISOR", "ADMIN"] }
   ],
   IN_PROGRESS: [
-    { action: "SUBMIT_RESOLUTION", target: "RESOLVED", allowedRoles: ["FIELD_OFFICER", "MUNICIPAL_OFFICER"] },
+    { action: "SUBMIT_RESOLUTION", target: "RESOLVED", allowedRoles: ["FIELD_OFFICER"] },
     { action: "REASSIGN", target: "ASSIGNED", allowedRoles: ["SUPERVISOR", "ADMIN"] }
   ],
   RESOLVED: [

@@ -27,7 +27,7 @@ router.get("/departments", async (req, res, next) => {
         u.name AS supervisor_name,
         u.email AS supervisor_email,
         u.phone AS supervisor_phone,
-        (SELECT COUNT(*) FROM users off WHERE off.department_id = d.department_id AND off.role_name IN ('MUNICIPAL_OFFICER', 'FIELD_OFFICER')) AS officer_count,
+        (SELECT COUNT(*) FROM users off WHERE off.department_id = d.department_id AND off.role_name = 'FIELD_OFFICER') AS officer_count,
         (SELECT COUNT(*) FROM complaints c WHERE c.department_id = d.department_id) AS complaint_count
        FROM departments d
        LEFT JOIN users u ON d.supervisor_id = u.user_id

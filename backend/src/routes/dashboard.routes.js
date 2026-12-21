@@ -40,34 +40,39 @@ router.get("/", authenticate, async (req, res, next) => {
     } else if (role === "MUNICIPAL_OFFICER") {
       const [[counts]] = await pool.execute(
         `SELECT COUNT(*) AS total_complaints,
-          COALESCE(SUM(CASE WHEN c.status IN ('SUBMITTED','UNDER_REVIEW') THEN 1 ELSE 0 END),0) AS pending_allocation,
+          COALESCE(SUM(CASE WHEN c.status IN ('SUBMITTED','UNDER_REVIEW') THEN 1 ELSE 0 END),0) AS pending_triage,
           COALESCE(SUM(CASE WHEN c.status IN ('ASSIGNED','IN_PROGRESS') THEN 1 ELSE 0 END),0) AS active_complaints,
           COALESCE(SUM(CASE WHEN c.status = 'RESOLVED' THEN 1 ELSE 0 END),0) AS awaiting_verification,
           COALESCE(SUM(CASE WHEN c.status = 'CLOSED' THEN 1 ELSE 0 END),0) AS closed_complaints,
-          COALESCE(SUM(CASE WHEN c.status NOT IN ('CLOSED','REJECTED') AND c.assigned_supervisor_id IS NULL THEN 1 ELSE 0 END),0) AS unallocated_complaints,
           COALESCE(SUM(CASE WHEN c.status NOT IN ('CLOSED','REJECTED') AND TIMESTAMPDIFF(HOUR,c.created_at,NOW()) > COALESCE(d.sla_hours,72) THEN 1 ELSE 0 END),0) AS overdue_complaints
          FROM complaints c LEFT JOIN departments d ON d.department_id = c.department_id`
       );
+      const [[staffCounts]] = await pool.execute(
+        `SELECT
+          COALESCE(SUM(CASE WHEN role_name = 'SUPERVISOR' THEN 1 ELSE 0 END),0) AS total_supervisors,
+          COALESCE(SUM(CASE WHEN role_name = 'FIELD_OFFICER' THEN 1 ELSE 0 END),0) AS total_field_officers
+         FROM users`
+      );
       const [supervisorRows] = await pool.execute(
         `SELECT d.department_id, d.department_name, u.user_id AS supervisor_id, u.name AS supervisor_name,
-          (SELECT COUNT(*) FROM complaints c WHERE c.assigned_supervisor_id = u.user_id
+          (SELECT COUNT(*) FROM complaints c WHERE c.department_id = d.department_id
             AND c.status NOT IN ('CLOSED','REJECTED')) AS active_workload
-         FROM departments d LEFT JOIN users u ON u.user_id = d.supervisor_id
+         FROM departments d LEFT JOIN users u ON u.user_id = d.supervisor_id AND u.role_name = 'SUPERVISOR'
          ORDER BY d.department_name`
       );
+      summary.total_supervisors = Number(staffCounts.total_supervisors || 0);
+      summary.total_field_officers = Number(staffCounts.total_field_officers || 0);
       summary.total_complaints = Number(counts.total_complaints || 0);
-      summary.pending_allocation = Number(counts.pending_allocation || 0);
       summary.active_complaints = Number(counts.active_complaints || 0);
       summary.awaiting_verification = Number(counts.awaiting_verification || 0);
       summary.closed_complaints = Number(counts.closed_complaints || 0);
-      summary.unallocated_complaints = Number(counts.unallocated_complaints || 0);
       summary.overdue_complaints = Number(counts.overdue_complaints || 0);
       summary.supervisor_workload = supervisorRows.map((row) => ({
         department_id: row.department_id, department_name: row.department_name,
         supervisor_id: row.supervisor_id, supervisor_name: row.supervisor_name,
         active_workload: Number(row.active_workload || 0)
       }));
-      summary.description = "Municipal oversight: monitor complaints across departments, review supervisor workload, and allocate complaints to department supervisors.";
+      summary.description = "Municipal oversight: supervise department supervisors, monitor cross-department complaints and SLAs, and create supervisor or field officer accounts.";
     } else if (role === "SUPERVISOR") {
       const deptId = req.user.active_department_id;
       if (!deptId) {

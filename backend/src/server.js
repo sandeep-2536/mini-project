@@ -12,6 +12,7 @@ import adminRoutes from "./routes/admin.routes.js";
 import rbacRoutes from "./routes/rbac.routes.js";
 import complaintRoutes from "./routes/complaint.routes.js";
 import mapRoutes from "./routes/map.routes.js";
+import municipalRoutes from "./routes/municipal.routes.js";
 
 dotenv.config();
 const app = express();
@@ -49,6 +50,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/rbac", rbacRoutes);
 app.use("/api/complaints", complaintRoutes);
 app.use("/api/map", mapRoutes);
+app.use("/api/municipal", municipalRoutes);
 
 app.use((req, res) => res.status(404).json({ message: "API endpoint not found." }));
 
